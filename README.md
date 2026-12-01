@@ -82,7 +82,8 @@ running BUD locally with demo data, and retaking these screenshots.
 
 ### How it's built
 
-* PHP 8.3 and nginx in the app image, SQLite at `/data/bud.db`.
+* PHP (8.4, or 8.3 or 8.5 when Alpine has no 8.4) and nginx in the app image,
+  SQLite at `/data/bud.db`.
 * No build step. Pico CSS, the Inter font and Chart.js are served by the app
   itself (`css/vendor/`, `fonts/inter/`, `js/vendor/`), so BUD works on a Home
   Assistant box with no internet.

@@ -92,10 +92,15 @@ database on every request.
   `fetch()` that saves something the same check (`budWhenReachable()`).
 - Nothing loads from the internet. Pico, Inter and Chart.js are served by
   the app (with their licences beside them).
-- The app image runs PHP 8.3 with only pdo, pdo_sqlite, session, simplexml
-  and zip (see `bud_addon/Dockerfile`). Functions from other extensions,
-  such as `mb_strtolower()` or `ctype_digit()`, work on a dev PC but crash in
-  production.
+- The app image takes PHP 8.4 if its Alpine has it, then 8.3, then 8.5
+  (`PHP_VERSIONS` in `bud_addon/Dockerfile`), because Alpine drops older PHP
+  and a Dockerfile that asks for one version stops building. So code has to
+  run on all three without warnings or deprecations, and nothing in the
+  image may name a PHP version (no `php83`, `/etc/php83` or `php-fpm83`).
+  PHP-FPM is `/usr/local/sbin/php-fpm` with `/etc/bud/php-fpm.conf`.
+- The image loads only pdo, pdo_sqlite, session, simplexml and zip on top of
+  PHP's core. Functions from other extensions, such as `mb_strtolower()` or
+  `ctype_digit()`, work on a dev PC but crash in production.
 
 ## 4. The look
 
@@ -112,6 +117,10 @@ Chill Division brand guide's buttons, type and colours.
   undone. Pop-ups are `<dialog class="bud-modal">`, tables sit in
   `.table-wrap`, and wide tables get `wide-table` so values stay on one line
   on a phone.
+- Danger and warning use the brand guide's supporting colours: #B42318 and
+  #B4541A, and on dark #F4978E and #D9773A. A danger callout has Danger soft
+  #FDF3F2 behind it with a #F0C9C4 border, a warning callout only colours
+  its edge, and danger buttons are #B42318 with white text in both themes.
 - Line icons from Lucide (`includes/icons.php`). No emoji.
 - Charts use the brand's chart colours, chart green #2F7D4F, blue #3B6FB6 and
   orange #C05600, in that order, three series at most (the rest go into

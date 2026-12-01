@@ -189,8 +189,8 @@ $logs_in = $audit_in->fetchAll();
 
 $materials_in = [];
 foreach ($logs_in as $log) {
-    $new = json_decode($log['new_values'], true);
-    $old = json_decode($log['old_values'], true);
+    $new = json_decode($log['new_values'] ?? '', true);
+    $old = json_decode($log['old_values'] ?? '', true);
 
     // Only include controlled items
     $record_id = $log['record_id'];
@@ -262,8 +262,8 @@ for ($m = 1; $m <= 12; $m++) {
     foreach ($rows_in as $r) {
         if (!isset($controlled_id_set[$r['record_id']]))
             continue;
-        $nv = json_decode($r['new_values'], true);
-        $ov = json_decode($r['old_values'], true);
+        $nv = json_decode($r['new_values'] ?? '', true);
+        $ov = json_decode($r['old_values'] ?? '', true);
         if (bud_is_cancel_restore($nv))
             continue;
         if ($r['action'] === 'INSERT') {

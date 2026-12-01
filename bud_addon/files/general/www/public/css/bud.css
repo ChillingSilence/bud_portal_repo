@@ -63,20 +63,26 @@
   --b-accent: #7c3aed;
   --b-accent-strong: #6d28d9;
   --b-accent-soft: rgba(124, 58, 237, 0.1);
-  --b-danger: #dc2626;
-  --b-danger-soft: rgba(220, 38, 38, 0.08);
-  --b-warning: #b45309;
-  --b-warning-soft: rgba(217, 119, 6, 0.12);
+  /* Danger and warning from the Chill Division brand guide (1.4): Danger,
+     Danger soft with its border, and Warning. The guide has no tint for
+     badges, so red and orange badges use its colours, faint. */
+  --b-danger: #b42318;
+  --b-danger-soft: #fdf3f2;
+  --b-danger-border: #f0c9c4;
+  --b-danger-badge: rgba(180, 35, 24, 0.1);
+  --b-warning: #b4541a;
+  --b-warning-soft: rgba(180, 84, 26, 0.14);
   --b-info: #2563eb;
   --b-info-soft: rgba(37, 99, 235, 0.08);
   /* Small coloured text (badges, the menu, messages) on white or a tint:
-     5.7:1 or more */
+     5:1 or more. The guide's red is dark enough already. Its orange is
+     4.1:1 on an orange badge, so badges use the same orange, darker. */
   --b-accent-text: #5b21b6;
-  --b-danger-text: #b91c1c;
-  --b-warning-text: #92400e;
+  --b-danger-text: var(--b-danger);
+  --b-warning-text: #8f4315;
   --b-info-text: #1d4ed8;
-  --b-danger-button: #b91c1c;
-  --b-danger-button-hover: #991b1b;
+  --b-danger-button: #b42318;
+  --b-danger-button-hover: #8f1c13;
   --b-header-bg: rgba(255, 255, 255, 0.85);
   --b-shadow: 0 1px 2px rgba(24, 16, 36, 0.06), 0 8px 24px rgba(24, 16, 36, 0.06);
 
@@ -129,10 +135,14 @@
   --b-accent: #a78bfa;
   --b-accent-strong: #8b5cf6;
   --b-accent-soft: rgba(167, 139, 250, 0.12);
-  --b-danger: #f87171;
-  --b-danger-soft: rgba(248, 113, 113, 0.12);
-  --b-warning: #fbbf24;
-  --b-warning-soft: rgba(251, 191, 36, 0.14);
+  /* Danger and warning on black, from the Chill Division brand guide (1.4).
+     Danger buttons stay the guide's #b42318 with white text, as in light. */
+  --b-danger: #f4978e;
+  --b-danger-soft: rgba(180, 35, 24, 0.16);
+  --b-danger-border: rgba(240, 120, 108, 0.45);
+  --b-danger-badge: var(--b-danger-soft);
+  --b-warning: #d9773a;
+  --b-warning-soft: rgba(180, 84, 26, 0.1);
   --b-info: #60a5fa;
   --b-info-soft: rgba(96, 165, 250, 0.14);
   /* Small coloured text: the dark theme's own colours already read well */
@@ -140,8 +150,8 @@
   --b-danger-text: var(--b-danger);
   --b-warning-text: var(--b-warning);
   --b-info-text: var(--b-info);
-  --b-danger-button: #b91c1c;
-  --b-danger-button-hover: #991b1b;
+  --b-danger-button: #b42318;
+  --b-danger-button-hover: #8f1c13;
   --b-header-bg: rgba(17, 15, 21, 0.85);
   --b-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
 
@@ -964,8 +974,9 @@ article .table-wrap:last-child {
   background: var(--b-surface-raised);
 }
 
-/* Stock at or under its reorder level */
-.table-wrap tr.is-low td {
+/* Stock at or under its reorder level. tbody makes it as specific as the
+   stripes above, so it shows on every row, not just the even ones. */
+.table-wrap tbody tr.is-low td {
   background: var(--b-danger-soft);
 }
 
@@ -1135,7 +1146,7 @@ td.num--out {
 }
 
 .badge--danger {
-  background: var(--b-danger-soft);
+  background: var(--b-danger-badge);
   color: var(--b-danger-text);
 }
 
@@ -1164,7 +1175,7 @@ td.num--out {
 
 .status-message.error {
   background: var(--b-danger-soft);
-  border-color: var(--b-danger);
+  border-color: var(--b-danger-border);
   color: var(--b-danger-text);
 }
 
@@ -1183,13 +1194,15 @@ td.num--out {
   border-left-color: var(--b-accent);
 }
 
+/* As in the brand guide: a warning only colours the edge, a danger callout
+   has Danger soft behind it and its own border */
 .callout--warning {
-  border-color: var(--b-warning);
-  background: var(--b-warning-soft);
+  border-left-color: var(--b-warning);
 }
 
 .callout--danger {
-  border-color: var(--b-danger);
+  border-color: var(--b-danger-border);
+  border-left-color: var(--b-danger);
   background: var(--b-danger-soft);
 }
 
@@ -1232,7 +1245,7 @@ td.num--out {
 }
 
 .toast--error {
-  border-color: var(--b-danger);
+  border-color: var(--b-danger-border);
   box-shadow: var(--b-shadow), inset 4px 0 0 var(--b-danger);
 }
 
@@ -1366,13 +1379,14 @@ dialog.bud-modal:focus-visible {
   margin-bottom: 0;
 }
 
+/* A warning callout in a pop-up: the warning orange on the edge only */
 .bud-modal .modal-warning {
   margin: 0.25rem 0 1rem;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--b-warning);
-  border-left-width: 4px;
+  border: 1px solid var(--b-border);
+  border-left: 4px solid var(--b-warning);
   border-radius: var(--pico-border-radius);
-  background: var(--b-warning-soft);
+  background: var(--b-surface-raised);
   color: var(--b-text);
   font-size: 0.9rem;
 }
@@ -1390,7 +1404,8 @@ dialog.bud-modal:focus-visible {
 }
 
 .bud-modal .bud-reconnect.is-failed {
-  border-color: var(--b-danger);
+  border-color: var(--b-danger-border);
+  border-left-color: var(--b-danger);
   background: var(--b-danger-soft);
 }
 

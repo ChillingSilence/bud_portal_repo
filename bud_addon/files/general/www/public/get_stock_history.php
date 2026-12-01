@@ -15,8 +15,8 @@ $logs = $stmt->fetchAll();
 
 $history = [];
 foreach ($logs as $log) {
-    $old = json_decode($log['old_values'], true);
-    $new = json_decode($log['new_values'], true);
+    $old = json_decode($log['old_values'] ?? '', true);
+    $new = json_decode($log['new_values'] ?? '', true);
 
     $qty_old = $old['quantity'] ?? 0;
     $qty_new = $new['quantity'] ?? 0;

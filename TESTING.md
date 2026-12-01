@@ -1,7 +1,7 @@
 # Testing & CI
 
-This repository ships a Home Assistant add-on (`bud_addon/`) — a PHP 8.3 +
-nginx + SQLite app. This document describes every testing option available,
+This repository ships a Home Assistant add-on (`bud_addon/`), a PHP, nginx
+and SQLite app. This document describes every testing option available,
 how to run each one locally, and what runs automatically in CI.
 
 ## The golden rule: the database lives in `/data`
@@ -57,8 +57,9 @@ success.
 
 | Script | What it proves | Needs |
 | --- | --- | --- |
-| `tests/lint.sh` | Every PHP file parses (`php -l`) | php-cli |
+| `tests/lint.sh` | Every PHP file parses (`php -l`), with no warnings or deprecations | php-cli |
 | `tests/check_db_storage.sh` | The `/data` storage rules (static, see above) | bash only |
+| `tests/check_image.sh` | (1.1.2) The app image takes PHP 8.4, then 8.3, then 8.5, whichever its Alpine has first, with the same extensions as before, and nothing in the image names a PHP version (no `php83`, `/etc/php83` or `php-fpm83`), so it keeps building as Alpine drops older PHP | bash only |
 | `tests/check_schema.sh` | `schema.sql` loads cleanly and creates all 11 tables (including columns added over time, e.g. `invoiced_at`), foreign keys resolve — the **fresh install** path | sqlite3 |
 | `tests/upgrade_test.sh` | config.php auto-migrations upgrade an existing pre-0.14 database with live data: columns added, historical completed transfers backfilled as invoiced, migration idempotent — the **in-place upgrade** path | php-cli (pdo_sqlite) |
 | `tests/smoke_test.sh` | Every page renders without PHP errors against a fresh DB; `BUD_DB_PATH` is honoured; the ephemeral-storage guard fires under the Supervisor | php-cli (pdo_sqlite), curl |
@@ -71,12 +72,12 @@ success.
 | `tests/courier_test.sh` | (1.0.0) Courier transfers need the courier's name before any stock comes off, completing by uploading the signed manifest keeps only a real photo or PDF (by its first bytes), stores it beside the database and never under the web folder, `coc_document.php` serves it back only for its transfer, on-screen signatures still work, and Your company and receiver licence numbers save | php-cli (pdo_sqlite), curl, sqlite3 |
 | `tests/check_version.sh` | `config.yaml`, `BUD_VERSION` in config.php and the top CHANGELOG heading agree | bash only |
 | `tests/wording_test.sh` | (1.0.0) The brand guide on every page: tab title matches the heading, menu items and section cards match the pages they open, sentence case, no em dashes, semicolons or emoji, and nothing loaded from the internet (`tests/wording_check.php`) | php-cli (pdo_sqlite, dom), curl, sqlite3 |
-| `tests/docker_persistence_test.sh` | Full container: DB created on the `/data` volume only, and data survives container destruction/recreation | docker, curl |
+| `tests/docker_persistence_test.sh` | Full container: DB created on the `/data` volume only, PHP-FPM has BUD's extensions and runs with `/etc/bud/php-fpm.conf`, nginx and PHP-FPM stay up, every page answers through them with nothing from PHP in the log, and data survives container destruction/recreation | docker, curl |
 
 Run everything that doesn't need Docker:
 
 ```bash
-for t in lint check_db_storage check_schema check_version smoke_test upgrade_test \
+for t in lint check_db_storage check_image check_schema check_version smoke_test upgrade_test \
     audit_undo_test custody_test s29_import_test nz_time_test materials_in_test \
     receivers_test courier_test retire_test wording_test; do bash tests/$t.sh || break; done
 ```
@@ -93,6 +94,8 @@ Run the full Docker persistence test (a few minutes on first build):
 bash tests/docker_persistence_test.sh
 # Different base image or port:
 BUILD_FROM=ghcr.io/home-assistant/amd64-base:3.21 PORT=9000 bash tests/docker_persistence_test.sh
+# The image with PHP 8.5 (or 83, 84), not the first one its Alpine has:
+PHP_VERSIONS=85 bash tests/docker_persistence_test.sh
 ```
 
 ## Continuous integration (GitHub Actions)
@@ -100,8 +103,10 @@ BUILD_FROM=ghcr.io/home-assistant/amd64-base:3.21 PORT=9000 bash tests/docker_pe
 [.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every push to
 `main`, every pull request, and manually via *workflow_dispatch*:
 
-- **PHP syntax lint** — `tests/lint.sh` on PHP 8.3 (same version the add-on ships).
+- **PHP syntax lint**, `tests/lint.sh`. This and the other PHP jobs run on PHP 8.4,
+  the PHP the app image takes today, with every warning and deprecation shown.
 - **Persistent storage guard** — `tests/check_db_storage.sh`.
+- **App image picks any PHP**, `tests/check_image.sh`.
 - **SQLite schema validation** — `tests/check_schema.sh`.
 - **Page smoke test** — `tests/smoke_test.sh`.
 - **NZ time, Materials in, receivers and courier tests** run
@@ -110,10 +115,14 @@ BUILD_FROM=ghcr.io/home-assistant/amd64-base:3.21 PORT=9000 bash tests/docker_pe
 - **Retire test** runs `tests/retire_test.sh` (1.1.0).
 - **Wording and version check** runs `tests/check_version.sh` and
   `tests/wording_test.sh`.
+- **Every PHP test on PHP 8.3** and **on PHP 8.5** run every PHP test above
+  again, on the PHP versions the image falls back to when its Alpine has no 8.4.
 - **Home Assistant add-on lint** — [frenck/action-addon-linter](https://github.com/frenck/action-addon-linter)
   validates `bud_addon/config.yaml` against the official add-on spec.
-- **Docker /data persistence test** — `tests/docker_persistence_test.sh` on
-  the real amd64 image.
+- **Docker /data persistence test**, `tests/docker_persistence_test.sh` on
+  the real amd64 image, built four ways: as Home Assistant builds it (the
+  Dockerfile's own base image), on Alpine 3.21, and with PHP 8.3 and 8.5
+  picked on purpose (`PHP_VERSIONS`).
 - **Docker build (aarch64)** — cross-builds the image under QEMU so ARM
   (Raspberry Pi) breakage is caught before release.
 

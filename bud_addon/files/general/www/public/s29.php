@@ -90,7 +90,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $all_rows = [];
                     $handle = fopen($_FILES['csv_file']['tmp_name'], 'r');
-                    while (($r = fgetcsv($handle)) !== false) {
+                    // escape: '\\' is PHP's old default, given by name
+                    // because PHP 8.4 deprecates leaving it out. Files read
+                    // exactly as before.
+                    while (($r = fgetcsv($handle, escape: '\\')) !== false) {
                         $all_rows[] = $r;
                     }
                     fclose($handle);
@@ -416,7 +419,10 @@ if (isset($_GET['action']) && $_GET['action'] === 'export_csv') {
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="S29_Register' . ($filter_month ? '_' . $filter_month : '') . '.csv"');
     $out = fopen('php://output', 'w');
-    fputcsv($out, ['Practitioner', 'Practitioner facility', 'Patient', 'INN / generic name', 'Trade name', 'Dose form', 'Pack size', 'Strength', 'Quantity supplied', 'Date supplied', 'Month supplied', 'Place supplied to']);
+    // escape: '\\' is PHP's old default, given by name because PHP 8.4
+    // deprecates leaving it out. The Agency's file comes out byte for byte
+    // as before.
+    fputcsv($out, ['Practitioner', 'Practitioner facility', 'Patient', 'INN / generic name', 'Trade name', 'Dose form', 'Pack size', 'Strength', 'Quantity supplied', 'Date supplied', 'Month supplied', 'Place supplied to'], escape: '\\');
     foreach ($exp->fetchAll() as $r) {
         fputcsv($out, [
             $r['prescriber'],
@@ -431,7 +437,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'export_csv') {
             $r['supplied_at'],
             $r['supply_month'],
             $r['pharmacy'],
-        ]);
+        ], escape: '\\');
     }
     fclose($out);
     exit;

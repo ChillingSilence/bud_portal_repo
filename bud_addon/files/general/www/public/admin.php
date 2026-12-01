@@ -159,7 +159,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'verif
         foreach ($insert_rows as $r) {
             $rid = (int) $r['record_id'];
             if (!isset($original_qty[$rid])) {
-                $nv = json_decode($r['new_values'], true);
+                $nv = json_decode($r['new_values'] ?? '', true);
                 $original_qty[$rid] = floatval($nv['quantity'] ?? 0);
             }
         }
@@ -173,8 +173,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'verif
         $additions = [];
         foreach ($update_rows as $r) {
             $rid = (int) $r['record_id'];
-            $ov = json_decode($r['old_values'], true);
-            $nv = json_decode($r['new_values'], true);
+            $ov = json_decode($r['old_values'] ?? '', true);
+            $nv = json_decode($r['new_values'] ?? '', true);
             $old_q = floatval($ov['quantity'] ?? 0);
             $new_q = floatval($nv['quantity'] ?? 0);
             if ($new_q > $old_q) {
